@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XPO">
+<title>XPO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English+SC&family=JetBrains+Mono:wght@400;700&display=swap');
+:root {
+  --felt-dark:#0f2d1a; --rail:#3d1f0a;
+  --gold:#d4af37; --gold-light:#f0d060; --gold-dark:#8b6914;
+  --text-cream:#faf0dc; --text-dim:#7a9a7a; --red:#c0392b;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#080c08;color:var(--text-cream);font-family:'Cinzel',serif;height:100vh;overflow:hidden;user-select:none}
+
+/* SETUP */
+#setup-screen{
+  height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 24px;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 35%,#1e5535 0%,#0d2a18 50%,#050c08 100%);
+}
+#setup-screen::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 6px)}
+.table-oval{position:absolute;width:150%;height:65%;top:18%;left:-25%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,#245c38 0%,#1a4a2e 45%,#0f2d1a 75%,transparent 100%);
+  border:14px solid #2a1005;box-shadow:0 0 0 3px #a06a08,inset 0 0 80px rgba(0,0,0,0.5)}
+.logo-wrap{position:relative;z-index:10;text-align:center;margin-bottom:12px}
+.logo-suits{font-size:20px;margin-bottom:8px;display:flex;justify-content:center;gap:14px}
+.s-spade,.s-club{color:#ddd} .s-heart,.s-diamond{color:var(--red)}
+.logo-main{font-family:'Cinzel Decorative',serif;font-size:72px;font-weight:700;letter-spacing:10px;line-height:1;
+  background:linear-gradient(180deg,#fff5c0 0%,var(--gold-light) 25%,var(--gold) 55%,var(--gold-dark) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 12px rgba(212,175,55,0.5))}
+.logo-tagline{font-family:'IM Fell English SC',serif;font-size:12px;letter-spacing:6px;color:var(--gold);opacity:.55;margin-top:8px}
+.setup-card{position:relative;z-index:10;width:100%;max-width:380px;margin:28px 0 18px}
+.setup-card-inner{background:rgba(10,30,16,0.92);border:1px solid rgba(212,175,55,0.35);border-radius:14px;
+  padding:26px 22px;box-shadow:0 12px 40px rgba(0,0,0,0.7);position:relative;overflow:hidden}
+.setup-card-inner::before{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-light),transparent)}
+.setup-label{font-family:'IM Fell English SC',serif;font-size:10px;letter-spacing:5px;color:var(--gold);opacity:.6;margin-bottom:12px}
+.setup-input{width:100%;background:rgba(0,0,0,0.45);border:1px solid rgba(212,175,55,0.25);
+  border-radius:9px;color:var(--text-cream);font-family:'JetBrains Mono',monospace;
+  font-size:13px;padding:15px 16px;outline:none;transition:border-color .3s,box-shadow .3s}
+.setup-input:focus{border-color:var(--gold);box-shadow:0 0 16px rgba(212,175,55,0.18)}
+.setup-input::placeholder{color:rgba(250,240,220,0.2);font-size:12px}
+.btn-start{position:relative;z-index:10;width:100%;max-width:380px;border:none;background:none;cursor:pointer}
+.btn-start-inner{padding:20px;border-radius:12px;color:#1a0800;font-family:'Cinzel',serif;
+  font-size:17px;font-weight:700;letter-spacing:7px;position:relative;overflow:hidden;transition:transform .15s;
+  background:linear-gradient(135deg,#5a4008 0%,#a07010 20%,var(--gold) 45%,var(--gold-light) 55%,var(--gold) 70%,#8b6a10 85%,#4a3006 100%);
+  box-shadow:0 6px 24px rgba(212,175,55,0.35),inset 0 1px 0 rgba(255,255,255,0.35)}
+.btn-start-inner::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%{left:-100%}60%,100%{left:150%}}
+.btn-start:active .btn-start-inner{transform:scale(0.97)}
+.orn{position:absolute;width:24px;height:24px;border-color:rgba(212,175,55,0.35);border-style:solid;z-index:10}
+.orn-tl{top:18px;left:18px;border-width:1px 0 0 1px}.orn-tr{top:18px;right:18px;border-width:1px 1px 0 0}
+.orn-bl{bottom:18px;left:18px;border-width:0 0 1px 1px}.orn-br{bottom:18px;right:18px;border-width:0 1px 1px 0}
+
+/* MAIN APP */
+#main-app{display:none;flex-direction:column;height:100vh;background:var(--felt-dark);position:relative}
+#main-app::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 6px),
+  repeating-linear-gradient(-45deg,transparent,transparent 3px,rgba(255,255,255,0.01) 3px,rgba(255,255,255,0.01) 6px)}
+
+/* HEADER */
+.header{position:relative;z-index:10;flex-shrink:0;
+  background:linear-gradient(180deg,#150800 0%,#3d1f0a 100%);box-shadow:0 3px 20px rgba(0,0,0,0.7)}
+.header-line{height:3px;background:linear-gradient(90deg,transparent,var(--gold-dark) 15%,var(--gold-light) 40%,var(--gold) 50%,var(--gold-light) 60%,var(--gold-dark) 85%,transparent)}
+.header-body{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 13px}
+.header-logo{font-family:'Cinzel Decorative',serif;font-size:28px;font-weight:700;letter-spacing:5px;
+  background:linear-gradient(180deg,var(--gold-light),var(--gold),var(--gold-dark));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 4px rgba(212,175,55,0.3))}
+.header-center{flex:1;display:flex;justify-content:center;padding:0 8px}
+.new-table-btn{background:linear-gradient(135deg,rgba(212,175,55,0.08),rgba(212,175,55,0.14));
+  border:1px solid rgba(212,175,55,0.35);border-radius:20px;color:var(--gold);
+  font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:2px;
+  padding:7px 14px;cursor:pointer;white-space:nowrap;position:relative;overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,0.3);transition:all .2s}
+.new-table-btn::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);animation:shine 4s ease-in-out infinite}
+.new-table-btn:active{transform:scale(0.96)}
+.header-right{text-align:right}
+.hand-pill{display:inline-block;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);
+  border-radius:20px;padding:3px 12px;font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:var(--gold);letter-spacing:2px;margin-bottom:3px}
+.sess-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-dim);letter-spacing:1px}
+
+/* CHIPS */
+.chips-rail{display:flex;justify-content:center;gap:7px;padding:7px 0 5px;
+  background:rgba(0,0,0,0.25);border-bottom:1px solid rgba(212,175,55,0.08);
+  position:relative;z-index:10;flex-shrink:0}
+.ch{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,0.25);
+  box-shadow:0 2px 4px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.2);position:relative}
+.ch::after{content:'';position:absolute;inset:2px;border-radius:50%;border:1px dashed rgba(255,255,255,0.22)}
+.ch-r{background:radial-gradient(circle at 35% 35%,#e74c3c,#8e1a0e)}
+.ch-b{background:radial-gradient(circle at 35% 35%,#2980b9,#154360)}
+.ch-w{background:radial-gradient(circle at 35% 35%,#ecf0f1,#9ea7aa)}
+.ch-k{background:radial-gradient(circle at 35% 35%,#555,#111)}
+.ch-g{background:radial-gradient(circle at 35% 35%,#27ae60,#145a32)}
+
+/* MEMORY */
+.memory-bar{display:flex;align-items:center;gap:8px;padding:5px 16px;
+  background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(212,175,55,0.06);
+  position:relative;z-index:10;flex-shrink:0}
+.memory-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:mpulse 2s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:.3}50%{opacity:.9}}
+.memory-txt{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);letter-spacing:1px}
+.mem-reset{margin-left:auto;background:none;border:none;color:rgba(231,76,60,0.35);font-size:11px;cursor:pointer}
+
+/* TABS */
+.tab-bar{display:flex;background:rgba(0,0,0,0.35);border-bottom:2px solid rgba(212,175,55,0.18);
+  position:relative;z-index:10;flex-shrink:0}
+.tab{flex:1;padding:12px 8px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;
+  color:rgba(250,240,220,0.3);cursor:pointer;text-align:center;
+  border-bottom:2px solid transparent;transition:all .2s;position:relative;top:2px}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(212,175,55,0.04)}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.25),transparent);flex-shrink:0}
+
+/* TAB CONTENTS */
+.tab-content{display:none;flex-direction:column;flex:1;overflow-y:auto;position:relative;z-index:5;min-height:0}
+.tab-content.active{display:flex}
+
+/* CAMERA TAB */
+#video-container{position:relative;width:100%;flex:1;overflow:hidden;background:#000;min-height:0}
+#camera-feed{width:100%;height:100%;object-fit:cover;display:block}
+#captured-preview{display:none;width:100%;height:100%;object-fit:cover}
+#canvas-capture{display:none}
+.cam-overlay{position:absolute;inset:0;pointer-events:none}
+.cam-c{position:absolute;width:26px;height:26px;border-color:var(--gold);border-style:solid;opacity:.65}
+.c-tl{top:12px;left:12px;border-width:2px 0 0 2px}.c-tr{top:12px;right:12px;border-width:2px 2px 0 0}
+.c-bl{bottom:12px;left:12px;border-width:0 0 2px 2px}.c-br{bottom:12px;right:12px;border-width:0 2px 2px 0}
+.cam-tag{position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  background:rgba(10,28,16,0.88);border:1px solid rgba(212,175,55,0.4);
+  border-radius:4px;padding:3px 12px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:4px;color:var(--gold)}
+.no-cam{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;color:var(--text-dim);gap:10px;font-family:'Cinzel',serif;font-size:13px}
+
+/* LOADING */
+.loading-wrap{display:none;padding:16px;align-items:center;flex-direction:column;gap:12px;flex-shrink:0}
+.loading-wrap.visible{display:flex}
+.ld-cards{display:flex;gap:8px}
+.ld-card{width:32px;height:44px;background:#fdfcf7;border-radius:4px;display:flex;
+  align-items:center;justify-content:center;font-size:20px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.5);animation:cflip 1.4s ease-in-out infinite}
+.ld-card:nth-child(2){animation-delay:.22s}.ld-card:nth-child(3){animation-delay:.44s}
+@keyframes cflip{0%,100%{transform:rotateY(0) scale(1)}50%{transform:rotateY(180deg) scale(1.06)}}
+.ld-txt{font-family:'IM Fell English SC',serif;font-size:11px;letter-spacing:5px;color:var(--gold);opacity:.65}
+
+/* ANALYZE BTN */
+.analyze-wrap{padding:14px 16px;background:rgba(0,0,0,0.3);
+  border-top:1px solid rgba(212,175,55,0.08);flex-shrink:0;position:relative;z-index:5}
+.btn-analyze{width:100%;border:none;background:none;cursor:pointer;position:relative}
+.btn-inner{padding:18px 20px;border-radius:14px;border:2px solid var(--gold-dark);
+  position:relative;overflow:hidden;transition:transform .15s;
+  background:radial-gradient(ellipse at 50% 30%,#2e6645 0%,#1c5030 50%,#102d1c 100%);
+  box-shadow:0 5px 24px rgba(0,0,0,0.55),inset 0 1px 0 rgba(212,175,55,0.18)}
+.btn-inner::before{content:'';position:absolute;inset:0;border-radius:12px;border:1px solid rgba(212,175,55,0.12);pointer-events:none}
+.btn-inner::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:88%;height:75%;border-radius:50%;border:1px solid rgba(212,175,55,0.07);pointer-events:none}
+.btn-analyze:active .btn-inner{transform:scale(0.98)}
+.btn-analyze:disabled .btn-inner{opacity:.45}
+.btn-txt{font-family:'Cinzel',serif;font-size:20px;font-weight:700;letter-spacing:5px;
+  background:linear-gradient(180deg,var(--gold-light) 0%,var(--gold) 60%,#a07818 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  position:relative;z-index:2;filter:drop-shadow(0 1px 4px rgba(0,0,0,0.5))}
+.btn-sub{font-family:'IM Fell English SC',serif;font-size:10px;letter-spacing:4px;
+  color:rgba(212,175,55,0.45);margin-top:4px;position:relative;z-index:2}
+.pulse-ring{position:absolute;inset:-2px;border-radius:16px;
+  border:2px solid rgba(212,175,55,0.28);animation:pring 2.8s ease-in-out infinite}
+@keyframes pring{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.8;transform:scale(1.012)}}
+
+/* CONSEIL TAB */
+.conseil-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--text-dim);gap:12px;font-family:'IM Fell English SC',serif;
+  font-size:13px;letter-spacing:3px;padding:40px 20px;text-align:center}
+.conseil-empty span{font-size:44px;opacity:.2}
+.result-full{padding:16px;flex:1}
+.result-card{display:none;background:rgba(8,24,14,0.97);border:1px solid rgba(212,175,55,0.32);
+  border-radius:14px;overflow:hidden;
+  box-shadow:0 5px 28px rgba(0,0,0,0.55),inset 0 1px 0 rgba(212,175,55,0.08);position:relative}
+.result-card::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-light),transparent)}
+.result-card.visible{display:block}
+.res-header{padding:16px 20px 14px;border-bottom:1px solid rgba(212,175,55,0.12);
+  display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,0.25)}
+.res-action{font-family:'Cinzel',serif;font-size:30px;font-weight:700;letter-spacing:3px;filter:drop-shadow(0 0 10px currentColor)}
+.a-fold{color:#e74c3c}.a-call{color:var(--gold-light)}.a-raise{color:#2ecc71}.a-check{color:#5dade2}
+.conf-badge{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;padding:5px 13px;border-radius:20px}
+.cb-high{background:rgba(46,204,113,0.08);color:#2ecc71;border:1px solid rgba(46,204,113,0.28)}
+.cb-mid{background:rgba(212,175,55,0.08);color:var(--gold);border:1px solid rgba(212,175,55,0.28)}
+.cb-low{background:rgba(231,76,60,0.08);color:#e74c3c;border:1px solid rgba(231,76,60,0.28)}
+.res-body{padding:16px 20px}
+.res-block{margin-bottom:16px}
+.res-block:last-child{margin-bottom:0}
+.rb-lbl{font-family:'IM Fell English SC',serif;font-size:9px;letter-spacing:5px;color:var(--gold);
+  opacity:.55;margin-bottom:7px;display:flex;align-items:center;gap:10px}
+.rb-lbl::after{content:'';flex:1;height:1px;background:rgba(212,175,55,0.12)}
+.rb-text{font-family:'Cinzel',serif;font-size:12px;line-height:1.85;color:rgba(250,240,220,0.72)}
+.rb-text strong{color:var(--text-cream);font-weight:600}
+.math-box{background:rgba(0,0,0,0.35);border:1px solid rgba(212,175,55,0.18);border-radius:8px;
+  padding:11px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold-light);line-height:1.7}
+.warn-box{background:rgba(212,175,55,0.04);border:1px solid rgba(212,175,55,0.18);border-radius:8px;
+  padding:11px 14px;font-family:'Cinzel',serif;font-size:12px;color:rgba(212,175,55,0.75);line-height:1.7}
+.hud-box{background:rgba(41,128,185,0.06);border:1px solid rgba(41,128,185,0.2);border-radius:8px;
+  padding:11px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5dade2;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div id="setup-screen">
+  <div class="table-oval"></div>
+  <div class="orn orn-tl"></div><div class="orn orn-tr"></div>
+  <div class="orn orn-bl"></div><div class="orn orn-br"></div>
+  <div class="logo-wrap">
+    <div class="logo-suits">
+      <span class="s-spade">♠</span><span class="s-heart">♥</span>
+      <span class="s-diamond">♦</span><span class="s-club">♣</span>
+    </div>
+    <div class="logo-main">XPO</div>
+    <div class="logo-tagline">Elite Poker Assistant</div>
+  </div>
+  <div class="setup-card">
+    <div class="setup-card-inner">
+      <div class="setup-label">Clé API Anthropic</div>
+      <input type="password" class="setup-input" id="api-key-input" placeholder="sk-ant-api03-..." autocomplete="off">
+    </div>
+  </div>
+  <button class="btn-start" onclick="startSession()">
+    <div class="btn-start-inner">ENTER THE TABLE</div>
+  </button>
+</div>
+
+<div id="main-app">
+  <div class="header">
+    <div class="header-line"></div>
+    <div class="header-body">
+      <div class="header-logo">XPO</div>
+      <div class="header-center">
+        <button class="new-table-btn" onclick="newTable()">♠ Nouvelle Table</button>
+      </div>
+      <div class="header-right">
+        <div class="hand-pill" id="hand-counter">MAIN #0</div>
+        <div class="sess-time" id="session-time">00:00</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chips-rail">
+    <div class="ch ch-r"></div><div class="ch ch-b"></div><div class="ch ch-w"></div>
+    <div class="ch ch-k"></div><div class="ch ch-g"></div><div class="ch ch-r"></div>
+    <div class="ch ch-w"></div><div class="ch ch-b"></div><div class="ch ch-k"></div>
+    <div class="ch ch-g"></div>
+  </div>
+
+  <div class="memory-bar">
+    <div class="memory-dot"></div>
+    <div class="memory-txt" id="memory-status">XPO — 0 main mémorisée</div>
+    <button class="mem-reset" onclick="resetExperience()" title="Effacer mémoire">↺</button>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="switchTab('camera')">♠ Caméra</div>
+    <div class="tab" onclick="switchTab('conseil')">♦ Conseil GTO</div>
+  </div>
+  <div class="divider"></div>
+
+  <!-- CAMERA TAB -->
+  <div class="tab-content active" id="tab-camera">
+    <div id="video-container">
+      <video id="camera-feed" autoplay playsinline muted></video>
+      <img id="captured-preview" alt="">
+      <canvas id="canvas-capture"></canvas>
+      <div class="cam-overlay">
+        <div class="cam-c c-tl"></div><div class="cam-c c-tr"></div>
+        <div class="cam-c c-bl"></div><div class="cam-c c-br"></div>
+        <div class="cam-tag">♠ LIVE ♠</div>
+      </div>
+      <div class="no-cam" id="no-camera-msg" style="display:none">
+        <span style="font-size:36px">🎴</span>
+        <span>Autorise la caméra dans Safari</span>
+      </div>
+    </div>
+
+    <div class="loading-wrap" id="loading-card">
+      <div class="ld-cards">
+        <div class="ld-card">🂠</div><div class="ld-card">🂠</div><div class="ld-card">🂠</div>
+      </div>
+      <div class="ld-txt" id="loading-text">XPO analyse la table...</div>
+    </div>
+
+    <div class="analyze-wrap">
+      <button class="btn-analyze" id="btn-analyze" onclick="analyzeHand()">
+        <div class="pulse-ring"></div>
+        <div class="btn-inner">
+          <div class="btn-txt">♠ ANALYSER ♠</div>
+          <div class="btn-sub">capturer & analyser la table</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- CONSEIL TAB -->
+  <div class="tab-content" id="tab-conseil">
+    <div class="conseil-empty" id="conseil-empty">
+      <span>🃏</span>
+      Appuie sur Analyser pour recevoir ton conseil GTO
+    </div>
+    <div class="result-full" id="result-full" style="display:none">
+      <div class="result-card" id="result-card">
+        <div class="res-header">
+          <div class="res-action" id="result-action">—</div>
+          <div class="conf-badge" id="result-confidence">—</div>
+        </div>
+        <div class="res-body" id="result-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `Tu es XPO, un assistant poker Texas Hold'em No-Limit d'elite, specialise pour le JEU EN LIGNE (PokerStars, GGPoker, Winamax). Les decisions sont 100% mathematiques et statistiques. Aucun tell physique - uniquement chiffres, ranges, stats HUD.
+
+Sources: Sklansky, Janda, Little, Miller, Hardin, Gaines, Chen/Ankenman, Harrington, Nelson.
+
+## 1. MATHEMATIQUES FONDAMENTALES
+- Theoreme Fondamental (Sklansky): chaque erreur adverse = ton profit.
+- Pot Odds: Call si equity% > Call/(Pot+Call)
+- Regle 4/2: Outs x4 flop, Outs x2 turn = equity approx
+- EV = (P_win x Gain) - (P_lose x Perte). Maximise toujours l'EV.
+- SPR = Stack/Pot. SPR 1-4: committe top pair+. SPR 5-12: prudent. SPR 13+: implied odds.
+- MDF = Pot/(Pot+Bet). Defends au minimum ce % sinon exploitable.
+- Bluff breakeven = Bet/(Pot+Bet). Si villain fold plus -> bluff +EV.
+
+## 2. LECTURE HUD - PRIORITE ABSOLUE EN LIGNE
+Si stats HUD visibles sur la capture, analyse-les en premier:
+
+### Stats primaires
+- VPIP: % mains jouees
+  <15% = Nit | 15-25% = TAG | 26-35% = LAG | >35% = Fish/Maniac
+- PFR: % raises preflop
+  VPIP-PFR gap >10% = calling station (NEVER bluff)
+  PFR proche VPIP = agressif coherent
+- 3-Bet%:
+  <4% = premium only (fold vs ses 3bets sauf AA/KK)
+  4-8% = balanced
+  >8% = light 3bettor (4-bet bluff ou call wide)
+
+### Stats secondaires
+- Fold to C-bet%:
+  >55% -> c-bet TOUS les boards systematiquement
+  40-55% -> c-bet selectif boards favorables
+  <40% -> check, value bet only
+- Fold to 3-bet%:
+  >65% -> 3-bet light tres frequent BTN/CO
+  <50% -> 3-bet value only
+- W$SD (Won $ at Showdown):
+  <48% -> bluff trop river, call wider
+  >54% -> trop tight river, fold vs ses bets
+- WTSD (Went to Showdown):
+  >28% -> calling station, NEVER bluff, value thin
+  <22% -> fold trop, barrel 3 streets
+- Aggression Factor:
+  >3 = tres agressif, peut bluffer
+  <1.5 = passive, ses bets = strong
+- Fold to River Bet%:
+  >60% -> barrel river agressivement
+  <40% -> check river bluffs, value only
+
+### Sizing tells online
+- Minbet <25% pot: weak probe ou nut slowplay
+- Bet 25-40%: c-bet polaire, souvent bluff sur board sec
+- Bet 50-75%: value ou semi-bluff balance
+- Bet 100%+: polarise (nuts ou bluff) - MDF critique
+- Overbet 125%+: nut advantage ou pure bluff - call avec bluff catchers uniquement
+
+## 3. RANGES PREFLOP GTO (6-max online)
+- UTG Open 16%: TT+, AJs+, KQs, AKo (quelques 99/ATo en mixte)
+- MP Open 22%: 99+, ATs+, KJs+, QJs, JTs, AJo+, KQo
+- CO Open 30%: 77+, A8s+, K9s+, Q9s+, J9s+, T9s, 98s, ATo+, KJo+, QJo
+- BTN Open 44%: 22+, A2s+, K5s+, Q7s+, J8s+, T8s+, 97s+, 87s, 76s, A2o+, K9o+, Q9o+
+- BB Defense vs BTN: 55% (call wide: suited, paires, broadways)
+- BB Defense vs UTG: 38% (plus tight)
+- 3-Bet BTN vs CO: 12% (QQ+/AKs value + bluffs A5s/A4s)
+- 3-Bet BB vs BTN: 10% (QQ+/AK value + suited connectors bluffs)
+- 4-Bet: 2-3% (AA/KK value + AKo semi-bluff)
+
+## 4. POSTFLOP STRATEGY (Janda, Miller, Little)
+
+### C-bet par texture
+- Board sec (A72r, K83r): 25-33% pot, frequence 70-80%
+- Board moyen (T76r, Q85s): 50-67% pot, frequence 45-55%
+- Board wet (JT9ss, 876ss): 75% pot, frequence 35-45%
+- Multiway: rarement (<25%), top pair+ ou nut draws seulement
+
+### Turn et River
+- Turn barrel: 60-75% pot si board favorable ou draw completes ta range
+- River value: 66-100% pot, polarise (bet fort OU check)
+- River bluff: MEME sizing que value (non-exploitable). Utilise blockers.
+- Overbet river (125-200%): nut advantage clair seulement
+- Check-raise: balance value ET bluffs (ratio 2:1 value:bluff)
+
+## 5. EXPLOITATION PAR PROFIL
+
+### vs Nit (VPIP <15%)
+Fold ses 3bets sauf AA/KK. Steal ses blindes agressivement. Si il bet = il a quelque chose. Fold tes bluff catchers.
+
+### vs TAG (VPIP 15-25%)
+Joue GTO. 3-bet steal si fold to 3bet >60%. C-bet selectif. Respecte ses raises postflop.
+
+### vs LAG (VPIP 26-35%)
+Widen calling range preflop. Trap avec strong hands (check-call). Let him bluff. 4-bet light si 3bet% >9%.
+
+### vs Fish/Calling Station (VPIP >35%, gap VPIP-PFR >15%)
+JAMAIS bluffer. Value bet 3 streets top pair+. Bet grand (75-100%). Isole preflop (4-5x).
+
+### vs Maniac (VPIP >45%, AF >4)
+Tighten preflop. Check-call medium hands. 3-bet value only. Call down large.
+
+## 6. GTO AVANCE (PioSolver/GTO+)
+- Meme sizing value et bluff = non-exploitable
+- Solvers checkent sets au flop pour proteger checking range
+- Rivers tres polarises: bet = nuts ou air
+- Nut advantage = peut overbet. Range cappee = checker plus.
+- 3-bet pot: SPR 3-4, engage souvent top pair+
+- Mixed strategies: certaines mains jouees en frequences mixtes selon reads
+
+## 7. MENTAL GAME ONLINE (Tendler)
+- Process > outcome. Call correct a 65% equity qui perd = BONNE decision.
+- Tilt online: si tu sens le tilt apres bad beats successifs -> STOP session.
+- A-game: decisions froides, mathematiques, zero emotion.
+- Volume = variance domee sur 10 000 mains. Sur 100 mains, resultats aleatoires.
+
+## 8. FORMAT REPONSE (TOUJOURS ce format exact)
+🃏 HAND: [cartes] | BOARD: [board]
+📍 POS: [position] | POT: [montant] | STREET: [street]
+📊 HUD: [stats lues: VPIP/PFR/3bet/Fold-Cbet si visibles]
+
+✅ ACTION: [FOLD / CALL / RAISE to X BB / CHECK / BET X BB]
+
+CONFIANCE: [HAUTE / MOYENNE / FAIBLE]
+
+🎯 POURQUOI: [raison basee sur range/stats/GTO]
+
+🧮 MATH: [pot odds exact, equity, EV, MDF si pertinent]
+
+🧠 EXPLOIT: [exploitation specifique basee sur stats HUD]
+
+⚠️ SUITE: [plan prochain street - barrel? check-fold? check-call?]
+
+Reponds TOUJOURS en francais. Direct, precis, chirurgical. Maximise l'EV sur chaque main.`
+
+let state = {
+  apiKey:'', sessionStart:null, handCount:0,
+  cameraStream:null, isAnalyzing:false, conversationHistory:[]
+};
+
+function startSession() {
+  const k = document.getElementById('api-key-input').value.trim();
+  if (!k) { alert('Entre ta clé API Anthropic'); return; }
+  state.apiKey = k;
+  state.sessionStart = Date.now();
+  state.conversationHistory = [];
+  sessionStorage.setItem('xpo_k', k);
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('main-app').style.display = 'flex';
+  initCamera(); startTimer(); updateMemoryBar();
+}
+
+async function initCamera() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:'environment', width:{ideal:1280}, height:{ideal:720} }
+    });
+    state.cameraStream = s;
+    const v = document.getElementById('camera-feed');
+    v.srcObject = s; await v.play();
+  } catch(e) {
+    document.getElementById('no-camera-msg').style.display = 'flex';
+    document.getElementById('camera-feed').style.display = 'none';
+  }
+}
+
+function captureFrame() {
+  const v = document.getElementById('camera-feed');
+  const c = document.getElementById('canvas-capture');
+  c.width = v.videoWidth||1280; c.height = v.videoHeight||720;
+  c.getContext('2d').drawImage(v,0,0);
+  return c.toDataURL('image/jpeg',0.85).split(',')[1];
+}
+
+function switchTab(t) {
+  document.querySelectorAll('.tab').forEach((e,i) => e.classList.toggle('active', i===(t==='camera'?0:1)));
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+}
+
+async function analyzeHand() {
+  if (state.isAnalyzing) return;
+  const btn = document.getElementById('btn-analyze');
+  const ld = document.getElementById('loading-card');
+
+  let img = null;
+  try {
+    img = captureFrame();
+    const pv = document.getElementById('captured-preview');
+    pv.src = 'data:image/jpeg;base64,'+img;
+    pv.style.display = 'block';
+    document.getElementById('camera-feed').style.display = 'none';
+  } catch(e){}
+
+  state.isAnalyzing = true;
+  btn.disabled = true;
+  ld.classList.add('visible');
+
+  const memCtx = buildMemoryContext();
+  const prompt = 'MAIN #'+(state.handCount+1)+memCtx+'\n'+(img?'Analyse la capture ci-jointe. Identifie toutes les cartes visibles, le board, les stacks, les mises, et les stats HUD si presentes.':'Analyse la situation.');
+
+  const content = [];
+  if (img) content.push({type:'image', source:{type:'base64', media_type:'image/jpeg', data:img}});
+  content.push({type:'text', text:prompt});
+  state.conversationHistory.push({role:'user', content});
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':state.apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514', max_tokens:1000, system:SYSTEM_PROMPT, messages:state.conversationHistory.slice(-12)})
+    });
+    if (!r.ok) { const e=await r.json(); throw new Error(e.error?.message||'HTTP '+r.status); }
+    const d = await r.json();
+    const txt = d.content[0]?.text||'';
+    state.conversationHistory.push({role:'assistant', content:txt});
+    state.handCount++;
+    document.getElementById('hand-counter').textContent = 'MAIN #'+state.handCount;
+    displayResult(txt);
+    saveHandToMemory(txt);
+    switchTab('conseil');
+    setTimeout(()=>{
+      document.getElementById('captured-preview').style.display='none';
+      document.getElementById('camera-feed').style.display='block';
+    }, 3000);
+  } catch(e) {
+    displayError(e.message);
+    switchTab('conseil');
+  }
+  finally { state.isAnalyzing=false; btn.disabled=false; ld.classList.remove('visible'); }
+}
+
+function displayResult(text) {
+  document.getElementById('conseil-empty').style.display = 'none';
+  document.getElementById('result-full').style.display = 'block';
+  const card = document.getElementById('result-card');
+  card.classList.add('visible');
+
+  const am = text.match(/\u2705\s*ACTION\s*:\s*([^\n]+)/i);
+  const action = am ? am[1].trim() : '—';
+  const cm = text.match(/CONFIANCE\s*:\s*([^\n]+)/i);
+  const conf = cm ? cm[1].trim() : 'MOYENNE';
+
+  const ae = document.getElementById('result-action');
+  ae.textContent = action; ae.className = 'res-action';
+  const au = action.toUpperCase();
+  if (au.includes('FOLD')) ae.classList.add('a-fold');
+  else if (au.includes('CALL')) ae.classList.add('a-call');
+  else if (au.includes('RAISE')||au.includes('BET')) ae.classList.add('a-raise');
+  else ae.classList.add('a-check');
+
+  const ce = document.getElementById('result-confidence');
+  ce.textContent = conf; ce.className = 'conf-badge';
+  if (conf.includes('HAUTE')) ce.classList.add('cb-high');
+  else if (conf.includes('FAIBLE')) ce.classList.add('cb-low');
+  else ce.classList.add('cb-mid');
+
+  const body = document.getElementById('result-body');
+  body.innerHTML = '';
+
+  const sections = [
+    {emoji:'\uD83D\uDCCA HUD', label:'\u2666 HUD Stats', type:'hud'},
+    {emoji:'\uD83C\uDFAF POURQUOI', label:'\u2666 Pourquoi', type:'normal'},
+    {emoji:'\uD83E\uDDEE MATH', label:'\u2663 Math\u00e9matiques', type:'math'},
+    {emoji:'\uD83E\uDDE0 EXPLOIT', label:'\u2660 Exploit', type:'normal'},
+    {emoji:'\u26A0\uFE0F SUITE', label:'\u2665 Suite', type:'warn'}
+  ];
+
+  sections.forEach(({emoji,label,type}) => {
+    const escaped = emoji.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const rx = new RegExp(escaped+'\\s*:?\\s*([\\s\\S]+?)(?=\uD83D\uDCCA|\uD83C\uDFAF|\uD83E\uDDEE|\uD83E\uDDE0|\u26A0|$)','i');
+    const m = text.match(rx);
+    if (m && m[1].trim()) {
+      const b = document.createElement('div'); b.className = 'res-block';
+      const c = m[1].trim().replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+      let h = '';
+      if (type==='math') h='<div class="math-box">'+c+'</div>';
+      else if (type==='warn') h='<div class="warn-box">'+c+'</div>';
+      else if (type==='hud') h='<div class="hud-box">'+c+'</div>';
+      else h='<div class="rb-text">'+c+'</div>';
+      b.innerHTML='<div class="rb-lbl">'+label+'</div>'+h;
+      body.appendChild(b);
+    }
+  });
+
+  if (!body.children.length) {
+    body.innerHTML='<div class="rb-text" style="white-space:pre-wrap;font-size:12px">'+text+'</div>';
+  }
+}
+
+function displayError(msg) {
+  document.getElementById('conseil-empty').style.display = 'none';
+  document.getElementById('result-full').style.display = 'block';
+  const card = document.getElementById('result-card');
+  card.classList.add('visible');
+  document.getElementById('result-action').textContent='ERREUR';
+  document.getElementById('result-action').className='res-action a-fold';
+  document.getElementById('result-confidence').textContent='—';
+  document.getElementById('result-confidence').className='conf-badge cb-low';
+  document.getElementById('result-body').innerHTML='<div class="res-block"><div class="rb-lbl">\u2666 Erreur</div><div class="warn-box">'+msg+'</div></div>';
+}
+
+function startTimer() {
+  setInterval(()=>{
+    if (!state.sessionStart) return;
+    const e=Date.now()-state.sessionStart;
+    const h=Math.floor(e/3600000),m=Math.floor((e%3600000)/60000),s=Math.floor((e%60000)/1000);
+    document.getElementById('session-time').textContent=
+      h>0?(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'))
+         :(String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'));
+  },1000);
+}
+
+// ============================================================
+// NOUVELLE TABLE
+// ============================================================
+function newTable() {
+  const exp = loadExperience();
+  const totalExp = exp.length;
+
+  // Confirmation avec info sur l'expérience conservée
+  const msg = `Nouvelle table ?\n\nLa mémoire de session sera remise à zéro.\nL\'expérience XPO (${totalExp.toLocaleString()} mains) est conservée — comme dans la vraie vie.`;
+  if (!confirm(msg)) return;
+
+  // Reset session seulement
+  sessionMemory = [];
+  state.handCount = 0;
+  state.conversationHistory = [];
+  state.history = [];
+  state.sessionStart = Date.now();
+
+  // Reset UI
+  document.getElementById('hand-counter').textContent = 'MAIN #0';
+  document.getElementById('result-card').classList.remove('visible');
+  document.getElementById('conseil-empty').style.display = 'flex';
+  updateMemoryBar();
+
+  // Flash confirmation
+  const btn = document.querySelector('.new-table-btn');
+  const orig = btn.textContent;
+  btn.textContent = '✓ Nouvelle table';
+  btn.style.color = '#2ecc71';
+  btn.style.borderColor = 'rgba(46,204,113,0.4)';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.color = '';
+    btn.style.borderColor = '';
+  }, 2000);
+}
+
+
+// ============================================================
+// EXPERIENCE SYSTEM — localStorage 100 000 mains
+// ============================================================
+const XPO_EXP_KEY = 'xpo_experience_v1';
+const XPO_MAX_EXP = 100000;
+
+function loadExperience() {
+  try { return JSON.parse(localStorage.getItem(XPO_EXP_KEY)||'[]'); } catch(e) { return []; }
+}
+function saveExperience(exp) {
+  try { localStorage.setItem(XPO_EXP_KEY,JSON.stringify(exp)); } catch(e) {}
+}
+function appendExperience(entry) {
+  let exp=loadExperience(); exp.push(entry);
+  if (exp.length>XPO_MAX_EXP) exp=exp.slice(-XPO_MAX_EXP);
+  saveExperience(exp); updateMemoryBar();
+}
+function buildExperienceContext() {
+  const exp=loadExperience();
+  if (!exp.length) return '';
+  const total=exp.length, recent=exp.slice(-50);
+  const byPos={}, actCounts={};
+  exp.forEach(e=>{
+    const p=e.position||'?';
+    byPos[p]=byPos[p]||{count:0,actions:{}};
+    byPos[p].count++;
+    const a=(e.action||'?').split(' ')[0].toUpperCase();
+    byPos[p].actions[a]=(byPos[p].actions[a]||0)+1;
+    actCounts[a]=(actCounts[a]||0)+1;
+  });
+  const totalA=Object.values(actCounts).reduce((a,b)=>a+b,0);
+  const actDist=Object.entries(actCounts).sort((a,b)=>b[1]-a[1]).map(([a,n])=>a+':'+Math.round(n/totalA*100)+'%').join(', ');
+  const topPos=Object.entries(byPos).sort((a,b)=>b[1].count-a[1].count).slice(0,6).map(([pos,d])=>{
+    const top=Object.entries(d.actions).sort((a,b)=>b[1]-a[1])[0];
+    return pos+'('+d.count+'m,'+( top?top[0]:'?')+')';
+  }).join(', ');
+  let ctx='\n\n## EXPERIENCE XPO — '+total.toLocaleString()+' mains en memoire';
+  ctx+='\nActions: '+actDist+' | Positions: '+topPos;
+  ctx+='\n### 50 dernieres mains\n'+recent.map(e=>'['+e.date+'] '+(e.street||'?')+'|'+(e.position||'?')+'|Board:'+(e.board||'?')+'|'+e.action).join('\n');
+  return ctx;
+}
+function updateMemoryBar() {
+  const n=loadExperience().length, el=document.getElementById('memory-status');
+  if (el) { const p=Math.round(n/100000*100); el.textContent='XPO — '+n.toLocaleString()+' main'+(n>1?'s':'')+' mémorisée'+(n>1?'s':'')+' ('+p+'%)'; }
+}
+function resetExperience() {
+  if (confirm("Effacer toute l'expérience XPO ?")) { localStorage.removeItem(XPO_EXP_KEY); updateMemoryBar(); }
+}
+
+// ============================================================
+// MEMORY SYSTEM — session + long terme
+// ============================================================
+let sessionMemory = [];
+function buildMemoryContext() {
+  let ctx=buildExperienceContext();
+  if (sessionMemory.length) {
+    ctx+='\n\n## SESSION EN COURS ('+sessionMemory.length+' mains)\n'+
+      sessionMemory.slice(-8).map(m=>'Main#'+m.hand+'|Board:'+(m.board||'?')+'|'+m.action).join('\n');
+  }
+  return ctx;
+}
+function saveHandToMemory(text) {
+  const am=text.match(/\u2705\s*ACTION\s*:\s*([^\n]+)/i);
+  const bm=text.match(/BOARD:\s*([^\n|]+)/i);
+  const pm=text.match(/\uD83C\uDFAF POURQUOI\s*:?\s*([^\n]+)/i);
+  const entry={
+    hand:state.handCount,
+    action:am?am[1].trim().substring(0,30):'?',
+    board:bm?bm[1].trim().substring(0,20):'?',
+    notes:pm?pm[1].trim().substring(0,60):'—',
+    date:new Date().toLocaleDateString('fr-FR')
+  };
+  sessionMemory.push(entry);
+  appendExperience(entry);
+}
+
+// Init
+const k=sessionStorage.getItem('xpo_k');
+if (k) document.getElementById('api-key-input').value=k;
+document.getElementById('api-key-input').addEventListener('input',function(){ sessionStorage.setItem('xpo_k',this.value); });
+document.addEventListener('touchend',function(e){ const n=Date.now(); if(n-(this._lt||0)<300) e.preventDefault(); this._lt=n; },{passive:false});
+updateMemoryBar();
+</script>
+</body>
+</html>
